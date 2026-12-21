@@ -813,26 +813,47 @@
         if (r.user.role === 'member' && !sessionStorage.getItem('after_login')) location.hash = '#/dashboard/business'; else afterLogin();
       });
     });
-    return `<div class="auth"><div class="card fade-in" style="max-width:600px">
-      <h1>${t('Join the chamber')}</h1>
-      <p class="muted">${hi ? 'खाता बनाने में एक मिनट लगेगा।' : 'It takes about a minute.'}</p>
-      <form id="join" class="stack" style="margin-top:1.5rem">
-        <div><span class="label-text">${t('I am joining as')}</span>
-          <div class="options" style="margin-top:.5rem;grid-template-columns:1fr 1fr">
-            <label class="option"><input type="radio" name="account_type" value="member" checked><div class="ic">${icon('building')}</div><div><strong>${t('A business / industry')}</strong><span class="d">${hi ? 'प्रोफ़ाइल बनाएं, भर्ती करें, जगह किराये दें' : 'List your business, hire, rent out space'}</span></div></label>
-            <label class="option"><input type="radio" name="account_type" value="individual"><div class="ic">${icon('user')}</div><div><strong>${t('An individual')}</strong><span class="d">${hi ? 'नौकरी खोजें, सदस्यों से संपर्क करें' : 'Find work, contact member businesses'}</span></div></label>
-          </div></div>
-        <div class="form-grid">
-          <div class="field"><label for="j-name">${t('Your name')}</label><input id="j-name" name="name" required autocomplete="name"></div>
-          <div class="field"><label for="j-phone">${t('Mobile number')}</label><input id="j-phone" name="phone" type="tel" required autocomplete="tel" placeholder="98xxxxxxxx"></div>
-          <div class="field"><label for="j-email">${t('Email')}</label><input id="j-email" name="email" type="email" required autocomplete="email"></div>
-          <div class="field"><label for="j-city">${t('City')}</label><input id="j-city" name="city" value="${esc(App.settings.city)}"></div>
-          <div class="field full"><label for="j-pw">${t('Password')}</label><input id="j-pw" name="password" type="password" required minlength="6" autocomplete="new-password"><span class="hint">${hi ? 'कम से कम 6 अक्षर' : 'At least 6 characters'}</span></div>
-        </div>
-        <div class="form-error hidden"></div>
-        <button class="btn lg block" type="submit">${t('Create account')}</button>
-      </form>
-      <p class="center" style="margin:1.25rem 0 0"><a href="#/login">${t('Already a member? Log in')}</a></p>
-    </div></div>`;
+    const L = (en, h) => (hi ? h : en);
+    const s = App.settings;
+    const perks = [
+      L('A profile and digital business card for your firm', 'आपकी फ़र्म के लिए प्रोफ़ाइल और डिजिटल बिज़नेस कार्ड'),
+      L('Post jobs, space for rent and requirements', 'नौकरी, किराये की जगह और ज़रूरतें पोस्ट करें'),
+      L('Invitations to every chamber meet and expo', 'हर चैंबर बैठक और प्रदर्शनी का निमंत्रण'),
+    ];
+    return `<section class="jn fade-in">
+      <aside class="jn-side">
+        <span class="st-eye"><i>${L('Membership', 'सदस्यता')}</i></span>
+        <h1>${L('Your industry<br>belongs here.', 'आपका उद्योग<br>यहाँ होना चाहिए।')}</h1>
+        <ul class="jn-perks">${perks.map((x) => `<li>${icon('check')}<span>${x}</span></li>`).join('')}</ul>
+        <p class="jn-help">${L('Need help filling this in? Call the office', 'भरने में मदद चाहिए? कार्यालय को फ़ोन करें')}<br><a href="${App.tel(s.phone)}">${icon('phone')} ${esc(s.phone)}</a></p>
+      </aside>
+      <div class="jn-main">
+        <form id="join">
+          <fieldset class="jn-step">
+            <legend><b>1</b>${t('I am joining as')}</legend>
+            <div class="jn-choice">
+              <label><input type="radio" name="account_type" value="member" checked><span class="jc">${icon('building')}<strong>${t('A business / industry')}</strong><small>${L('List your firm, hire, rent out space', 'फ़र्म जोड़ें, भर्ती करें, जगह किराये दें')}</small></span></label>
+              <label><input type="radio" name="account_type" value="individual"><span class="jc">${icon('user')}<strong>${t('An individual')}</strong><small>${L('Find work, contact businesses', 'काम खोजें, व्यापारों से संपर्क करें')}</small></span></label>
+            </div>
+          </fieldset>
+          <fieldset class="jn-step">
+            <legend><b>2</b>${L('Your details', 'आपकी जानकारी')}</legend>
+            <div class="form-grid">
+              <div class="field full"><label for="j-name">${t('Your name')}</label><input id="j-name" name="name" type="text" required autocomplete="name"></div>
+              <div class="field"><label for="j-phone">${t('Mobile number')}</label><input id="j-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="98xxxxxxxx"></div>
+              <div class="field"><label for="j-city">${t('City')}</label><input id="j-city" name="city" type="text" autocomplete="address-level2" value="${esc(s.city)}"></div>
+              <div class="field full"><label for="j-email">${t('Email')}</label><input id="j-email" name="email" type="email" required autocomplete="email"></div>
+            </div>
+          </fieldset>
+          <fieldset class="jn-step">
+            <legend><b>3</b>${L('Choose a password', 'पासवर्ड चुनें')}</legend>
+            <div class="field"><label for="j-pw" class="sr-only">${t('Password')}</label><input id="j-pw" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="${L('At least 6 characters', 'कम से कम 6 अक्षर')}"></div>
+          </fieldset>
+          <div class="form-error hidden"></div>
+          <button class="btn lg block" type="submit">${t('Create account')} ${icon('arrow')}</button>
+          <p class="jn-login">${t('Already a member? Log in').replace(/(Log in|लॉग इन करें)$/, '')}<a href="#/login">${L('Log in', 'लॉग इन करें')}</a></p>
+        </form>
+      </div>
+    </section>`;
   });
 })();

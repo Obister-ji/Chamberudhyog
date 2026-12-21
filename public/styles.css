@@ -169,7 +169,7 @@ button.chip.on { background: var(--brand); color: #fff; border-color: var(--bran
 .field { display: flex; flex-direction: column; gap: .4rem; }
 .field label, .label-text { font-weight: 600; font-size: .92rem; color: var(--ink-2); }
 .field .hint { font-size: .82rem; color: var(--muted); }
-input[type=text], input[type=email], input[type=tel], input[type=password], input[type=number], input[type=url], input[type=search], input[type=datetime-local], select, textarea {
+input:not([type]), input[type=text], input[type=email], input[type=tel], input[type=password], input[type=number], input[type=url], input[type=search], input[type=datetime-local], select, textarea {
   width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: #fff; border: 1.5px solid var(--line-2); border-radius: 12px; padding: .75rem .95rem; min-height: 52px; transition: border-color .15s, box-shadow .15s;
 }
 textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
@@ -919,4 +919,50 @@ a.nx:hover .nx-cta svg { transform: translateX(3px); }
   .bl-form .btn { justify-self: stretch; justify-content: center; }
   .ms-k { display: none; }
   .st-big { font-size: 1.9rem; }
+}
+
+/* ============ JOIN PAGE: story panel + three calm steps ============ */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.jn { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); min-height: calc(100svh - var(--hdr, 110px)); }
+.jn-side { background: #f3efe5; padding: clamp(2.5rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 5rem); display: flex; flex-direction: column; justify-content: center; border-right: 1px solid var(--line); }
+.jn-side h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 4.6vw, 4.2rem); line-height: 1.02; letter-spacing: -.028em; color: #111; margin: 0 0 2.2rem; }
+.jn-perks { list-style: none; padding: 0; margin: 0 0 2.6rem; display: grid; gap: 1rem; max-width: 38ch; }
+.jn-perks li { display: flex; gap: .8rem; align-items: flex-start; font-size: 1.08rem; line-height: 1.5; color: var(--ink-2); }
+.jn-perks svg { flex: none; width: 22px; height: 22px; margin-top: .1rem; padding: 4px; border-radius: 50%; background: #fff; color: var(--green); border: 1px solid var(--line); }
+.jn-help { margin: 0; padding-top: 1.6rem; border-top: 1px solid var(--line-2); color: var(--muted); line-height: 1.7; max-width: 38ch; }
+.jn-help a { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--serif); font-size: 1.5rem; color: var(--ink); text-decoration: none; }
+.jn-help svg { width: 18px; height: 18px; color: var(--accent); }
+
+.jn-main { display: flex; justify-content: center; align-items: center; padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 4.5rem); background: #fff; }
+.jn-main form { width: 100%; max-width: 520px; display: grid; gap: 2rem; }
+.jn-step { border: 0; padding: 0; margin: 0; min-width: 0; }
+.jn-step legend { display: flex; align-items: center; gap: .7rem; padding: 0; margin-bottom: 1rem; font-family: var(--serif); font-size: 1.35rem; font-weight: 500; color: #111; }
+.jn-step legend b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-family: Inter, system-ui, sans-serif; font-size: .8rem; font-weight: 600; background: var(--brand); color: #fff; }
+.jn-step .form-grid { gap: 1rem; }
+
+.jn-choice { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.jn-choice label { position: relative; cursor: pointer; }
+.jn-choice input { position: absolute; opacity: 0; inset: 0; }
+.jc { display: flex; flex-direction: column; gap: .25rem; height: 100%; padding: 1.1rem 1.1rem 1.15rem; border: 1.5px solid var(--line-2); border-radius: 14px; background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
+.jc svg { width: 26px; height: 26px; color: var(--muted); margin-bottom: .5rem; }
+.jc strong { font-size: 1.02rem; color: var(--ink); }
+.jc small { font-size: .88rem; color: var(--muted); line-height: 1.4; }
+.jn-choice label:hover .jc { border-color: var(--brand); }
+.jn-choice input:checked + .jc { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+.jn-choice input:checked + .jc svg { color: var(--brand); }
+.jn-choice input:focus-visible + .jc { outline: 3px solid rgba(29,53,87,.35); outline-offset: 2px; }
+.jn-main .btn.block { justify-content: center; }
+.jn-login { margin: -.8rem 0 0; text-align: center; color: var(--muted); }
+.jn-login a { font-weight: 600; color: var(--brand); margin-left: .3rem; }
+
+@media (max-width: 900px) {
+  .jn { grid-template-columns: 1fr; min-height: 0; }
+  .jn-side { border-right: 0; border-bottom: 1px solid var(--line); padding-top: 2.5rem; padding-bottom: 2.5rem; }
+  .jn-side h1 { margin-bottom: 1.4rem; }
+  .jn-perks { margin-bottom: 1.6rem; }
+}
+@media (max-width: 480px) { .jn-choice { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+  .jc { display: grid; grid-template-columns: 26px 1fr; column-gap: .85rem; row-gap: .1rem; align-items: center; padding: .9rem 1rem; }
+  .jc svg { grid-row: span 2; margin: 0; }
 }
