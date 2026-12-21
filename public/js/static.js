@@ -151,7 +151,7 @@
     let live = false;
     try {
       // don't keep visitors on a blank page: if the API is slow to answer, show the demo
-      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 4500);
+      const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 8000);
       const r = await fetch('/api/settings', { cache: 'no-store', credentials: 'same-origin', signal: ctl.signal });
       clearTimeout(timer);
       live = r.ok && (r.headers.get('content-type') || '').includes('json');

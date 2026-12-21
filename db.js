@@ -29,7 +29,10 @@ async function connect() {
   return db;
 }
 
+const INDEX_VERSION = 1; // bump when the index list below changes
 async function ensureIndexes(db) {
+  // one quick read on most starts; the full index list only runs once per version
+  if (await db.collection('meta').findOne({ _id: 'indexes', v: INDEX_VERSION })) return;
   const idx = (name, spec, opts = {}) => db.collection(name).createIndex(spec, opts);
   await Promise.all([
     idx('users', { id: 1 }, { unique: true }),
@@ -58,6 +61,7 @@ async function ensureIndexes(db) {
     idx('enquiries', { id: 1 }, { unique: true }),
     idx('uploads', { name: 1 }, { unique: true }),
   ]);
+  await db.collection('meta').updateOne({ _id: 'indexes' }, { $set: { v: INDEX_VERSION, at: new Date() } }, { upsert: true });
 }
 
 // ---------- helpers ----------
