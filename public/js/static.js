@@ -13,6 +13,8 @@
     'यह वेबसाइट का डेमो संस्करण है। लॉगिन, सेव और फ़ॉर्म बंद हैं।'
   );
 
+  const SHORT = () => L('Demo version · login and forms are turned off', 'डेमो संस्करण · लॉगिन और फ़ॉर्म बंद हैं');
+
   let dataP = null;
   const load = () => (dataP = dataP || fetch(cfg.dataUrl || '/demo-data.json').then((r) => {
     if (!r.ok) throw new Error('Demo data missing');
@@ -128,14 +130,14 @@
     const bar = document.createElement('div');
     bar.id = 'demo-bar';
     bar.setAttribute('role', 'note');
-    bar.style.cssText = 'background:#b07d2b;color:#fff;text-align:center;font-size:.85rem;padding:.4rem 1rem;line-height:1.4';
-    bar.textContent = OFF();
+    bar.style.cssText = 'background:#b07d2b;color:#fff;text-align:center;font-size:.8rem;padding:.35rem 1rem;line-height:1.4';
+    bar.textContent = SHORT();
     document.body.prepend(bar);
   };
   const start = App.start;
   App.start = async () => {
     banner();
-    document.getElementById('lang-seg')?.addEventListener('click', () => setTimeout(() => { document.getElementById('demo-bar').textContent = OFF(); }));
+    document.getElementById('lang-seg')?.addEventListener('click', () => setTimeout(() => { document.getElementById('demo-bar').textContent = SHORT(); }));
     return start();
   };
 })();

@@ -255,7 +255,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
 .profile-hero .logo { box-shadow: 0 8px 30px rgba(0,0,0,.25); border: 3px solid rgba(255,255,255,.9); }
 .contact-bar { display: flex; flex-wrap: wrap; gap: .6rem; }
 .two-col { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 2rem; align-items: start; }
-@media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .two-col { grid-template-columns: minmax(0, 1fr); } }
 .info-list { display: flex; flex-direction: column; }
 .info-list > div { display: flex; gap: .85rem; padding: .85rem 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
 .info-list > div:last-child { border-bottom: 0; }
@@ -912,7 +912,7 @@ a.nx:hover .nx-cta svg { transform: translateX(3px); }
   .steps { grid-template-columns: 1fr; }
   .step, .step + .step { padding: 2rem 0; border-left: 0; }
   .step + .step { border-top: 1px solid var(--line); }
-  .bl-grid { grid-template-columns: 1fr; }
+  .bl-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .bl-row { grid-template-columns: 1fr; }
@@ -966,3 +966,26 @@ a.nx:hover .nx-cta svg { transform: translateX(3px); }
   .jc { display: grid; grid-template-columns: 26px 1fr; column-gap: .85rem; row-gap: .1rem; align-items: center; padding: .9rem 1rem; }
   .jc svg { grid-row: span 2; margin: 0; }
 }
+
+/* phones: long emails/addresses must wrap instead of widening the page */
+.bl-office a, .bl-office span, .two-col aside a, .two-col aside span { overflow-wrap: anywhere; }
+.bl-form, .jn-main form { grid-template-columns: minmax(0, 1fr); }
+.bl-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 560px) { .bl-row { grid-template-columns: minmax(0, 1fr); } .bl-form { padding: 1.25rem; } }
+.field input, .field select, .field textarea { min-width: 0; }
+
+/* ============ PHONE POLISH ============ */
+@media (max-width: 480px) {
+  header.site .wrap { min-height: 62px; gap: .5rem; }
+  header.site .btn { min-height: 40px; padding: .45rem .8rem; font-size: .92rem; }
+  .brand .name { font-size: 1.02rem; overflow: visible; text-overflow: clip; }
+  .brand .mark { width: 36px; height: 36px; font-size: 1.1rem; border-radius: 10px; }
+  .utility .wrap { min-height: 36px; }
+}
+@media (max-width: 560px) {
+  footer.site .fgrid > div:last-child { grid-column: 1 / -1; }
+  footer.site li, footer.site a { overflow-wrap: break-word; }
+  footer.site a[href^="tel:"] { white-space: nowrap; }
+}
+@media (max-width: 420px) { #account a[href="#/join"] { display: none; } }
+nav.main a.nav-join { background: var(--brand); color: #fff !important; text-align: center; margin-top: .4rem; border-radius: 12px; }

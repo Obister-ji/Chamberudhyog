@@ -262,7 +262,7 @@
     if (App.user) {
       document.getElementById('nav').insertAdjacentHTML('beforeend', `<a href="#/messages" class="mobile-only">${t('Messages')}${App.unread ? ` (${App.unread})` : ''}</a>${App.user.role === 'admin' ? `<a href="#/admin" class="mobile-only">${t('Admin panel')}</a>` : ''}`);
     } else {
-      document.getElementById('nav').insertAdjacentHTML('beforeend', `<a href="#/login" class="mobile-only">${t('Log in')}</a>`);
+      document.getElementById('nav').insertAdjacentHTML('beforeend', `<a href="#/login" class="mobile-only">${t('Log in')}</a><a href="#/join" class="mobile-only nav-join">${t('Join the chamber')}</a>`);
     }
     document.getElementById('menu-btn').textContent = t('Menu');
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
