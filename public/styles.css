@@ -1195,3 +1195,47 @@ nav.main a.nav-join { background: var(--brand); color: #fff !important; text-ali
 .bl-l > p.ab-addr { font-family: var(--serif); font-size: clamp(1.4rem, 2vw, 1.7rem); line-height: 1.35; color: #111; margin: 0 0 .5rem; max-width: 24ch; }
 .bl-l > p.ab-mapline { margin: 0 0 1.6rem; }
 .ab-index i { margin: 0 .25em; }
+
+/* ============ ABOUT HERO: blueprint sheet ============ */
+.ab-bp { position: relative; color: #f4f1e8; background-color: #1c3d63;
+  background-image:
+    linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px),
+    radial-gradient(120% 90% at 70% 40%, #24507e 0%, #1c3d63 55%, #152f4d 100%);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px, 100% 100%;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
+  overflow: hidden; }
+.ab-bp::after { content: ''; position: absolute; inset: 14px; border: 1px solid rgba(244,241,232,.35); pointer-events: none; }
+.ab-bp-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding-top: clamp(3rem, 7vw, 5.5rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+.ab-bp-eye { display: inline-block; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: #f4f1e8; border: 1px solid rgba(244,241,232,.5); padding: .4rem .7rem; margin-bottom: 1.6rem; }
+.ab-bp h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.7rem, 5.4vw, 5rem); line-height: 1.02; letter-spacing: -.028em; color: #fff; margin: 0; }
+.ab-bp h1 em { font-style: italic; color: #e8c27a; }
+.ab-bp .lead { font-size: 1.12rem; line-height: 1.65; color: rgba(244,241,232,.82); max-width: 40ch; margin: 1.4rem 0 2rem; }
+.ab-bp-spec { margin: 0; display: grid; gap: 0; max-width: 420px; border-top: 1px dashed rgba(244,241,232,.4); }
+.ab-bp-spec div { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px dashed rgba(244,241,232,.4); }
+.ab-bp-spec dt { font-family: ui-monospace, Menlo, monospace; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(244,241,232,.6); }
+.ab-bp-spec dd { margin: 0; font-family: var(--serif); font-size: 1.1rem; color: #fff; text-align: right; }
+.ab-bp-fig { margin: 0; }
+.ab-bp-fig img { display: block; width: 100%; height: auto; }
+.ab-bp-block { position: relative; z-index: 1; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr .8fr; border: 1px solid rgba(244,241,232,.5); margin-bottom: clamp(1.6rem, 3vw, 2.4rem); }
+.ab-bp-block > div { padding: .7rem 1rem; display: grid; gap: .15rem; }
+.ab-bp-block > div + div { border-left: 1px solid rgba(244,241,232,.5); }
+.ab-bp-block small { font-family: ui-monospace, Menlo, monospace; font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(244,241,232,.6); }
+.ab-bp-block b { font-family: ui-monospace, Menlo, monospace; font-weight: 500; font-size: .86rem; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+@media (max-width: 900px) {
+  .ab-bp-in { grid-template-columns: minmax(0, 1fr); }
+  .ab-bp-fig { order: 2; margin: 0 -.5rem; }
+  .ab-bp-block { grid-template-columns: 1fr 1fr; }
+  .ab-bp-block > div:nth-child(odd) { border-left: 0; }
+  .ab-bp-block > div:nth-child(n+3) { border-top: 1px solid rgba(244,241,232,.5); }
+  .ab-bp-block > div:first-child { grid-column: 1 / -1; }
+  .ab-bp-block > div:nth-child(2) { border-left: 0; border-top: 1px solid rgba(244,241,232,.5); }
+  .ab-bp-block > div:nth-child(3) { border-left: 1px solid rgba(244,241,232,.5); }
+  .ab-bp-block > div:nth-child(4) { border-left: 0; }
+  .ab-bp-block > div:nth-child(5) { border-left: 1px solid rgba(244,241,232,.5); }
+}
+@media (max-width: 560px) { .ab-bp::after { inset: 8px; } }
+.ab-bp-in { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); } @media (max-width: 900px) { .ab-bp-in { grid-template-columns: minmax(0, 1fr); } }
+.ab-bp h1 { font-size: clamp(2.5rem, 4.4vw, 4.3rem); }

@@ -831,13 +831,27 @@
     const num = (v, label) => `<div><b>${v == null ? '—' : v}</b><span>${label}</span></div>`;
 
     return `
-    <section class="ab-hero">
-      <div class="wrap ab-hero-in">
-        <span class="mh-eye">${L('About the chamber', 'चैंबर के बारे में')}</span>
-        <h1>${L('Built by the industry,<br>for the industry.', 'उद्योग ने बनाया,<br>उद्योग के लिए।')}</h1>
-        <p class="lead">${esc(s.tagline)}</p>
+    <section class="ab-bp">
+      <div class="wrap ab-bp-in">
+        <div class="ab-bp-text">
+          <span class="ab-bp-eye">${L('Sheet 01 · About the chamber', 'शीट 01 · चैंबर के बारे में')}</span>
+          <h1>${L('Built by the industry,<br><em>for the industry.</em>', 'उद्योग ने बनाया,<br><em>उद्योग के लिए।</em>')}</h1>
+          <p class="lead">${esc(s.tagline)}</p>
+          <dl class="ab-bp-spec">
+            <div><dt>${L('Foundation', 'नींव')}</dt><dd>${L('Its members', 'इसके सदस्य')}</dd></div>
+            <div><dt>${L('Built for', 'किसके लिए')}</dt><dd>${L('Every trade of the city', 'शहर का हर व्यापार')}</dd></div>
+            <div><dt>${L('Doors', 'दरवाज़े')}</dt><dd>${L('Open to all', 'सबके लिए खुले')}</dd></div>
+          </dl>
+        </div>
+        <figure class="ab-bp-fig"><img src="/img/blueprint.svg" alt="${L('Line drawing of the chamber building', 'चैंबर भवन का रेखाचित्र')}"></figure>
       </div>
-      <img class="ab-art" src="/img/skyline.svg" alt="" aria-hidden="true">
+      <div class="wrap"><div class="ab-bp-block" aria-hidden="true">
+        <div><small>${L('Project', 'परियोजना')}</small><b>${esc(s.chamber_name)}</b></div>
+        <div><small>${L('Location', 'स्थान')}</small><b>${city}</b></div>
+        <div><small>${L('Drawn by', 'बनाया')}</small><b>${L('Its members', 'सदस्यों ने')}</b></div>
+        <div><small>${L('Scale', 'पैमाना')}</small><b>${L('One city', 'एक शहर')}</b></div>
+        <div><small>${L('Sheet', 'शीट')}</small><b>01 / 05</b></div>
+      </div></div>
     </section>
 
     <section class="story ab-who">
