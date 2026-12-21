@@ -89,36 +89,19 @@ y=G+40
 line(bx,G+12,bx,y+8,'d f',1.7); line(bx+bw,G+12,bx+bw,y+8,'d f',1.7)
 line(bx,y,bx+bw,y,'d f',1.75)
 path(f'M{bx+8} {y-4} L{bx} {y} L{bx+8} {y+4}','d f',1.8); path(f'M{bx+bw-8} {y-4} L{bx+bw} {y} L{bx+bw-8} {y+4}','d f',1.8)
-text(bx+bw/2,y-7,'24.00 M','t',1.9,'middle')
 # height
 x=bx+bw+44
 line(bx+bw+20,top-96,x+8,top-96,'d f',1.7); line(bx+bw+20,G,x+8,G,'d f',1.7)
 line(x,top-96,x,G,'d f',1.75)
 path(f'M{x-4} {top-88} L{x} {top-96} L{x+4} {top-88}','d f',1.8); path(f'M{x-4} {G-8} L{x} {G} L{x+4} {G-8}','d f',1.8)
-text(x+14,(top-96+G)/2,'18.50 M','t',1.9,'middle',-90)
-
-# --- annotations with leader lines
-def note(x1,y1,x2,y2,label,d,anchor='start'):
-    circ(x1,y1,2.5,'d m',d); path(f'M{x1} {y1} L{x2} {y2} H{x2+(120 if anchor=="start" else -70)}','d f',d+0.05)
-    text(x2+(4 if anchor=='start' else -4),y2-6,label,'t',d+0.2,anchor)
-note(cx+17,cy,656,150,'A · PEDIMENT',2.0)
-note(bx+bw-60,top+50,656,334,'B · THE HALL',2.1)
-note(dx,G-70,656,430,'C · OPEN DOOR',2.2)
-note(119,300,40,180,'D · INDUSTRY',2.3,'start')
-
-# --- north arrow
-nx,ny=60,70
-circ(nx,ny,18,'d f',2.2)
-path(f'M{nx} {ny-24} L{nx+7} {ny+6} L{nx} {ny} L{nx-7} {ny+6} Z','d m',2.3)
-text(nx,ny-30,'N','t',2.4,'middle')
 
 body='\n'.join(o)
-svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 24 800 536" fill="none" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 118 772 442" fill="none" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
 <style>
   .d {{ stroke: #f4f1e8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: draw 1.6s cubic-bezier(.6,.05,.3,1) forwards; animation-delay: var(--d); }}
-  .k {{ stroke-width: 2.4; }}
-  .m {{ stroke-width: 1.7; }}
-  .f {{ stroke-width: 1; stroke-opacity: .75; }}
+  .k {{ stroke-width: 2.8; }}
+  .m {{ stroke-width: 2; }}
+  .f {{ stroke-width: 1.2; stroke-opacity: .7; }}
   .c {{ stroke-width: .7; stroke-opacity: .5; }}
   .d.dash {{ stroke-dasharray: .018 .014; stroke-dashoffset: 0; opacity: 0; animation: show 1s ease forwards; animation-delay: var(--d); }}
   @keyframes show {{ to {{ opacity: 1; }} }}

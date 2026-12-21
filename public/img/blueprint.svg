@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 24 800 536" fill="none" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="36 118 772 442" fill="none" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
 <style>
   .d { stroke: #f4f1e8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: draw 1.6s cubic-bezier(.6,.05,.3,1) forwards; animation-delay: var(--d); }
-  .k { stroke-width: 2.4; }
-  .m { stroke-width: 1.7; }
-  .f { stroke-width: 1; stroke-opacity: .75; }
+  .k { stroke-width: 2.8; }
+  .m { stroke-width: 2; }
+  .f { stroke-width: 1.2; stroke-opacity: .7; }
   .c { stroke-width: .7; stroke-opacity: .5; }
   .d.dash { stroke-dasharray: .018 .014; stroke-dashoffset: 0; opacity: 0; animation: show 1s ease forwards; animation-delay: var(--d); }
   @keyframes show { to { opacity: 1; } }
@@ -159,26 +159,9 @@
 <line class="d f" style="--d:1.75s" pathLength="1" x1="250" y1="540" x2="590" y2="540"/>
 <path class="d f" style="--d:1.8s" pathLength="1" d="M258 536 L250 540 L258 544"/>
 <path class="d f" style="--d:1.8s" pathLength="1" d="M582 536 L590 540 L582 544"/>
-<text class="t" style="--d:1.9s" x="420.0" y="533" text-anchor="middle">24.00 M</text>
 <line class="d f" style="--d:1.7s" pathLength="1" x1="610" y1="204" x2="642" y2="204"/>
 <line class="d f" style="--d:1.7s" pathLength="1" x1="610" y1="500" x2="642" y2="500"/>
 <line class="d f" style="--d:1.75s" pathLength="1" x1="634" y1="204" x2="634" y2="500"/>
 <path class="d f" style="--d:1.8s" pathLength="1" d="M630 212 L634 204 L638 212"/>
 <path class="d f" style="--d:1.8s" pathLength="1" d="M630 492 L634 500 L638 492"/>
-<text class="t" style="--d:1.9s" x="648" y="352.0" text-anchor="middle" transform="rotate(-90 648 352.0)">18.50 M</text>
-<circle class="d m" style="--d:2.0s" pathLength="1" cx="437.0" cy="252" r="2.5"/>
-<path class="d f" style="--d:2.05s" pathLength="1" d="M437.0 252 L656 150 H776"/>
-<text class="t" style="--d:2.2s" x="660" y="144" text-anchor="start">A · PEDIMENT</text>
-<circle class="d m" style="--d:2.1s" pathLength="1" cx="530" cy="350" r="2.5"/>
-<path class="d f" style="--d:2.15s" pathLength="1" d="M530 350 L656 334 H776"/>
-<text class="t" style="--d:2.3000000000000003s" x="660" y="328" text-anchor="start">B · THE HALL</text>
-<circle class="d m" style="--d:2.2s" pathLength="1" cx="420.0" cy="430" r="2.5"/>
-<path class="d f" style="--d:2.25s" pathLength="1" d="M420.0 430 L656 430 H776"/>
-<text class="t" style="--d:2.4000000000000004s" x="660" y="424" text-anchor="start">C · OPEN DOOR</text>
-<circle class="d m" style="--d:2.3s" pathLength="1" cx="119" cy="300" r="2.5"/>
-<path class="d f" style="--d:2.3499999999999996s" pathLength="1" d="M119 300 L40 180 H160"/>
-<text class="t" style="--d:2.5s" x="44" y="174" text-anchor="start">D · INDUSTRY</text>
-<circle class="d f" style="--d:2.2s" pathLength="1" cx="60" cy="70" r="18"/>
-<path class="d m" style="--d:2.3s" pathLength="1" d="M60 46 L67 76 L60 70 L53 76 Z"/>
-<text class="t" style="--d:2.4s" x="60" y="40" text-anchor="middle">N</text>
 </svg>
