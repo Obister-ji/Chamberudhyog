@@ -700,6 +700,7 @@ async function handle(req, res) {
   const pathname = url.pathname;
   const up = /^\/(?:api\/)?uploads\/([^/]+)$/.exec(pathname);
   if (!up && !pathname.startsWith('/api/')) return false;
+  if (pathname === '/api/health') return health(res);
   try {
     D = await getDb();
     if (up) {
@@ -727,6 +728,28 @@ async function handle(req, res) {
       ? 'Could not reach the database. Please try again in a minute.' : 'Something went wrong. Please try again.');
     if (!res.headersSent) send(res, e.status || 500, { error: msg });
   }
+  return true;
+}
+
+// Health check: says whether the database answers and, if not, the likely reason. Never shows the address or password.
+async function health(res) {
+  const uri = process.env.MONGODB_URI || '';
+  const out = { ok: false, uri_set: !!uri, uri_looks_valid: /^mongodb(\+srv)?:\/\/[^\s"'<>]+$/.test(uri), db_name: process.env.MONGODB_DB || 'chamber' };
+  const t0 = Date.now();
+  try {
+    const db = await getDb(); await db.command({ ping: 1 });
+    out.ok = true;
+  } catch (e) {
+    const m = `${e.name} ${e.message} ${e.codeName || ''}`;
+    out.reason = !uri ? 'MONGODB_URI is not set on this host'
+      : !out.uri_looks_valid ? 'MONGODB_URI has quotes, spaces or a <placeholder> in it'
+      : /bad auth|Authentication failed|AuthenticationFailed/i.test(m) ? 'wrong database username or password'
+      : /querySrv|ENOTFOUND|getaddrinfo/i.test(m) ? 'cluster address not found (check the host part of MONGODB_URI)'
+      : /Server selection timed out|ReplicaSetNoPrimary|timed out|ECONNREFUSED|ETIMEDOUT/i.test(m) ? 'cannot reach the cluster: allow 0.0.0.0/0 in Atlas Network Access'
+      : 'other: ' + e.name;
+  }
+  out.ms = Date.now() - t0;
+  send(res, out.ok ? 200 : 503, out);
   return true;
 }
 
