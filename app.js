@@ -745,8 +745,10 @@ async function health(res) {
       : !out.uri_looks_valid ? 'MONGODB_URI has quotes, spaces or a <placeholder> in it'
       : /bad auth|Authentication failed|AuthenticationFailed/i.test(m) ? 'wrong database username or password'
       : /querySrv|ENOTFOUND|getaddrinfo/i.test(m) ? 'cluster address not found (check the host part of MONGODB_URI)'
-      : /Server selection timed out|ReplicaSetNoPrimary|timed out|ECONNREFUSED|ETIMEDOUT/i.test(m) ? 'cannot reach the cluster: allow 0.0.0.0/0 in Atlas Network Access'
+      : /whitelist|allowlist|IP that isn|Server selection timed out|ReplicaSetNoPrimary|timed out|ECONNREFUSED|ETIMEDOUT|SSL|TLS|socket/i.test(m) ? 'cannot reach the cluster: allow 0.0.0.0/0 in Atlas Network Access'
       : 'other: ' + e.name;
+    // short error text without any address, user name or password
+    out.detail = String(e.message || '').replace(/mongodb(\+srv)?:\/\/\S+/g, '[uri]').replace(/[\w.-]+\.mongodb\.net(:\d+)?/g, '[host]').slice(0, 220);
   }
   out.ms = Date.now() - t0;
   send(res, out.ok ? 200 : 503, out);
