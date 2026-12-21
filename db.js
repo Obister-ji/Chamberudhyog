@@ -7,10 +7,13 @@ const crypto = require('crypto');
 class DbError extends Error { constructor(msg) { super(msg); this.status = 503; this.dbError = true; } }
 
 let ready = null; // one shared connection per process (and per warm serverless instance)
+let lastFail = null; // after a failed connect, answer fast for a little while instead of waiting again
 
 function getDb() {
+  if (lastFail && Date.now() - lastFail.at < 20000) return Promise.reject(lastFail.err);
   if (!ready) {
-    ready = connect().catch((e) => { ready = null; throw e; });
+    ready = connect().then((db) => { lastFail = null; return db; })
+      .catch((e) => { ready = null; lastFail = { at: Date.now(), err: e }; throw e; });
   }
   return ready;
 }
@@ -18,7 +21,7 @@ function getDb() {
 async function connect() {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new DbError('Database is not configured. Set MONGODB_URI.');
-  const client = new MongoClient(uri, { maxPoolSize: 10, serverSelectionTimeoutMS: 8000 });
+  const client = new MongoClient(uri, { maxPoolSize: 10, serverSelectionTimeoutMS: 5000, connectTimeoutMS: 5000 });
   await client.connect();
   const db = client.db(process.env.MONGODB_DB || 'chamber');
   await ensureIndexes(db);
