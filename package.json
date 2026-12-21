@@ -1,12 +1,20 @@
 {
   "name": "chamber",
   "version": "1.0.0",
-  "description": "Udyog Chamber — members directory, events, opportunities board and admin panel",
+  "description": "Udyog Chamber — members directory, events, opportunities board and admin panel (Node + MongoDB)",
   "main": "server.js",
   "private": true,
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
-    "start": "node --no-warnings server.js",
-    "reset": "rm -rf data uploads && node --no-warnings -e \"require('./db')\""
+    "start": "node server.js",
+    "dev": "node server.js --memory"
+  },
+  "dependencies": {
+    "mongodb": "^6.22.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
   }
 }

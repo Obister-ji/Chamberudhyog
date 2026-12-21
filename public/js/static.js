@@ -1,10 +1,13 @@
 // Static (no-backend) mode.
-// When window.CHAMBER_CONFIG.backend is false, the site never calls /api.
+// backend: false → always demo. backend: 'auto' → demo only when the API (database) does not answer.
 // Pages read a read-only snapshot (/demo-data.json); anything that would save
 // (login, join, posting, registering, contact form, admin) is turned off.
 (function () {
   const cfg = window.CHAMBER_CONFIG || {};
-  if (cfg.backend !== false) return;
+  if (cfg.backend === true) return;
+  const realStart = App.start;
+
+  function install() {
   App.STATIC = true;
 
   const L = (en, hi) => (App.lang === 'hi' ? hi : en);
@@ -134,10 +137,24 @@
     bar.textContent = SHORT();
     document.body.prepend(bar);
   };
-  const start = App.start;
+  const start = realStart;
   App.start = async () => {
     banner();
     document.getElementById('lang-seg')?.addEventListener('click', () => setTimeout(() => { document.getElementById('demo-bar').textContent = SHORT(); }));
     return start();
+  };
+  }
+
+  if (cfg.backend === false) { install(); return; }
+  // backend: 'auto' — use the live API when it answers, otherwise fall back to the demo snapshot
+  App.start = async () => {
+    let live = false;
+    try {
+      const r = await fetch('/api/settings', { cache: 'no-store', credentials: 'same-origin' });
+      live = r.ok && (r.headers.get('content-type') || '').includes('json');
+    } catch { /* offline or no API */ }
+    if (live) return realStart();
+    install();
+    return App.start();
   };
 })();

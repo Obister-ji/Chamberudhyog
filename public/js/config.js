@@ -1,9 +1,10 @@
 // Site configuration.
-// backend: false → static demo mode. No server or database is used; pages read
-//                  /demo-data.json and every save/login/form is turned off.
-//                  Use this for static hosting (Vercel, Netlify, GitHub Pages).
-// backend: true  → full website. Run `npm start` (server.js + SQLite database).
+// backend: 'auto'  → use the live API (server + MongoDB). If the API does not answer
+//                    (for example MONGODB_URI is not set on Vercel yet), the site
+//                    falls back to the read-only demo in /demo-data.json.
+// backend: true    → always use the live API.
+// backend: false   → always the read-only demo (pure static hosting, no database).
 window.CHAMBER_CONFIG = {
-  backend: false,
+  backend: 'auto',
   dataUrl: '/demo-data.json',
 };

@@ -17,62 +17,72 @@ It is designed for industrialists aged 40–60:
 - Big buttons.
 - Phone and WhatsApp first.
 
-Zero dependencies. Plain Node.js with its built-in SQLite and a vanilla JS front end. No build step and no `npm install`.
+Plain Node.js with **MongoDB** and a vanilla JS front end. No build step. The only package is the official `mongodb` driver.
 
 ---
 
-> ## ⚠️ The backend and database are turned off in this repository
->
-> This GitHub version runs as a **static demo**. `server.js`, `db.js` and the SQLite database are **not used**. The site reads a read-only snapshot, `public/demo-data.json`, so it can be hosted on **Vercel, Netlify or GitHub Pages** with no server.
->
-> What works in the demo:
-> - Home.
-> - The members wall with flip cards and QR codes.
-> - Business profiles, including Save contact (.vcf).
-> - Events.
-> - The opportunities board.
-> - Notices and About.
-> - Search and filters.
-> - Hindi / English and text size.
->
-> What is turned off: login, joining, posting, event registration, the contact form, messages, the member dashboard and the admin panel. These show the message *"This is the demo version of the website. Login, saving and forms are turned off."* A strip at the top of every page says the same.
->
-> **To turn the full website back on**, set `backend: true` in [`public/js/config.js`](public/js/config.js) and run it with `npm start` on a host with a persistent disk (Render, Railway, Fly.io or a VPS). Vercel cannot run the full version, because it has no permanent server or disk for the SQLite database and uploaded photos.
+## Setup: connect MongoDB
 
-## Deploy the static demo (Vercel)
+The site keeps everything (members, events, posts, messages, uploaded photos) in MongoDB. A free **MongoDB Atlas** cluster is enough.
 
-1. Import this repository in Vercel.
-2. Leave the defaults alone. `vercel.json` already sets the output folder to `public/` with no build step and no install step.
-3. Deploy.
+1. Create a free account at [mongodb.com/atlas](https://www.mongodb.com/atlas) and create a free **M0** cluster (region: Mumbai).
+2. **Database Access** → add a database user with a username and password.
+3. **Network Access** → allow `0.0.0.0/0`. Vercel's servers change IP, so a fixed list will not work.
+4. **Connect → Drivers** → copy the connection string. It looks like `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/`.
+5. Keep this string secret. **Never put it in the code or commit it.** It only goes in:
+   - your local `.env` file (copy `.env.example` to `.env`; `.env` is git-ignored), and
+   - your host's environment variables (Vercel: *Project → Settings → Environment Variables*).
 
-To refresh the demo content:
-1. Run the full server locally (`backend: true`, `npm start`).
-2. Run `node tools/export-demo-data.js`.
-3. Commit the new `public/demo-data.json`.
+| Variable | Value |
+|---|---|
+| `MONGODB_URI` | the connection string from step 4 |
+| `MONGODB_DB` | optional database name, default `chamber` |
 
-Dates in the demo move forward automatically, so events always look upcoming.
+The first time the site connects to an empty database it creates the indexes and fills in demo businesses, events and posts.
 
----
+## Run it on your computer
 
-## Quick start (full website with backend)
-
-Requires **Node.js 22.13 or newer**. It uses the built-in `node:sqlite`. First set `backend: true` in `public/js/config.js`.
+Requires **Node.js 20.12 or newer**.
 
 ```bash
 git clone https://github.com/Obister-ji/Chamberudhyog.git
 cd Chamberudhyog
+npm install
+cp .env.example .env     # then paste your MONGODB_URI into .env
 npm start
 ```
 
 Open **http://localhost:4300**.
 
-The first run creates `data/chamber.db` and fills it with demo businesses, events and posts.
-
 | Command | What it does |
 |---|---|
-| `npm start` | Starts the server on port 4300 |
-| `PORT=8080 npm start` | Starts the server on a different port |
-| `npm run reset` | Deletes the database and uploaded photos, then re-seeds the demo data |
+| `npm start` | Starts the website using the database in `MONGODB_URI` |
+| `npm run dev` | Starts with a temporary in-memory MongoDB, no Atlas needed. Data is lost when it stops. Good for trying things out. |
+| `PORT=8080 npm start` | Uses a different port |
+
+To start the live database from scratch, delete the `chamber` database in Atlas (*Browse Collections*). It is re-seeded on the next start.
+
+## Deploy on Vercel (full website)
+
+1. Import this repository in Vercel.
+2. Add `MONGODB_URI` (and optionally `MONGODB_DB`) under *Settings → Environment Variables*.
+3. Deploy. `vercel.json` serves `public/` as the website and sends every `/api/*` and `/uploads/*` request to one serverless function (`api/index.js`).
+
+Login, joining, posting, event registration, messages, photo uploads and the admin panel all work on Vercel, because nothing is stored on the server's disk.
+
+It also runs on any Node host (Render, Railway, a VPS) with `npm start`.
+
+### Demo fallback
+
+`public/js/config.js` has `backend: 'auto'`. If the API does not answer (for example `MONGODB_URI` is not set yet), the site falls back to a read-only demo built from `public/demo-data.json`, with a strip at the top saying login and forms are turned off.
+
+| `backend` | Behaviour |
+|---|---|
+| `'auto'` (default) | Live database when it answers, otherwise the demo |
+| `true` | Always the live database |
+| `false` | Always the read-only demo (pure static hosting, no database) |
+
+To refresh the demo snapshot, run the site (`npm run dev`), then `node tools/export-demo-data.js`, and commit `public/demo-data.json`.
 
 ### Demo accounts
 
@@ -136,17 +146,20 @@ The login page has a one-click button for each of these accounts.
 ## Project structure
 
 ```
-server.js            HTTP server + JSON API (auth, uploads, vCard, all endpoints)   [off in static demo]
-db.js                SQLite schema, password hashing, settings, demo seed          [off in static demo]
-vercel.json          static hosting config (serves public/, no build)
+server.js            local / self-hosted server: website files + API (npm start)
+app.js               JSON API on MongoDB (auth, uploads, vCard, every endpoint)
+db.js                MongoDB connection, indexes, password hashing, settings, demo seed
+api/index.js         Vercel serverless function (runs app.js)
+vercel.json          Vercel config: public/ as the site, /api and /uploads to the function
+.env.example         template for MONGODB_URI (copy to .env, never commit .env)
 tools/
   export-demo-data.js  rebuilds public/demo-data.json from a running full server
 public/
   index.html         single-page app shell
   demo-data.json     read-only snapshot used by the static demo
   styles.css         all styles
-  js/config.js       backend: false (static demo) / true (full website)
-  js/static.js       static mode: answers page data from demo-data.json, blocks saving
+  js/config.js       backend: 'auto' (live, demo fallback) / true / false
+  js/static.js       demo mode: answers page data from demo-data.json, blocks saving
   js/core.js         router, API client, header/footer, i18n wiring, toasts
   js/pages.js        public pages (home, members, profile, events, board, …)
   js/account.js      member dashboard
@@ -154,13 +167,11 @@ public/
   js/i18n.js         Hindi translations
   js/qr.js           tiny QR code encoder (no library)
   img/               skyline.svg (hero), footer-scene.svg (engraved footer)
-data/                SQLite database (created at runtime, git-ignored)
-uploads/             uploaded photos (created at runtime, git-ignored)
 ```
 
 ## Tech and security
 
-- **Backend:** Node `http` and `node:sqlite` (WAL mode). No frameworks and no packages.
+- **Backend:** Node `http` and MongoDB (official `mongodb` driver). No frameworks. Uploaded photos are stored in MongoDB, so the site works on hosts without a disk. Expired sessions are removed by a MongoDB TTL index.
 - **Frontend:** a vanilla JS single-page app with a hash router.
   - Fonts: Newsreader (serif headings) and Inter, plus Noto Devanagari for Hindi.
   - The SVG artwork is hand-built.
@@ -169,6 +180,7 @@ uploads/             uploaded photos (created at runtime, git-ignored)
   - Sessions use HttpOnly, SameSite cookies.
   - Changes are accepted only as JSON requests, which guards against CSRF.
   - Logins are rate-limited.
+  - The database password lives only in environment variables, never in the code.
   - Uploads are checked by their file signature, not just by extension.
   - All output is HTML-escaped.
   - Businesses and posts go through admin moderation.
