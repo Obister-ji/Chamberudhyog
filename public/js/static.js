@@ -23,7 +23,7 @@
 
   // keep the demo "alive": move every date forward by the time since the snapshot
   function shiftDates(d) {
-    const delta = Date.now() - new Date(d.snapshot_at).getTime();
+    const DAY = 864e5; const delta = Math.max(0, Math.round((Date.now() - new Date(d.snapshot_at).getTime()) / DAY)) * DAY; // whole days keep event times intact
     const mv = (o, keys) => keys.forEach((k) => { if (o && o[k]) o[k] = new Date(new Date(o[k]).getTime() + delta).toISOString(); });
     d.events.forEach((e) => mv(e, ['start_at', 'end_at', 'created_at']));
     d.listings.forEach((l) => mv(l, ['created_at']));

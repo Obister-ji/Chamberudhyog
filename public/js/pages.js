@@ -477,21 +477,76 @@
   };
 
   // ---------- EVENTS ----------
+  // ---------- editorial page head (events, board, notices) ----------
+  const edHead = (eyebrow, title, lead, side = '') => `
+    <header class="ed-head"><div class="wrap ed-head-in">
+      <div class="ed-head-l">
+        <span class="mh-eye">${eyebrow}</span>
+        <h1>${title}</h1>
+        ${lead ? `<p>${lead}</p>` : ''}
+      </div>
+      ${side ? `<div class="ed-head-r">${side}</div>` : ''}
+    </div></header>`;
+  const loc = () => (App.lang === 'hi' ? 'hi-IN' : 'en-IN');
+
   App.route('events', async ({ query }) => {
     const past = query.when === 'past';
     const { items } = await App.get(`/api/events${past ? '?when=past' : ''}`);
     const hi = App.lang === 'hi';
+    const L = (en, h) => (hi ? h : en);
+    const d = (x, o) => new Date(x).toLocaleDateString(loc(), o);
+    const seats = (e) => (e.capacity ? Math.max(0, e.capacity - (e.rsvp_count || 0)) : null);
+    const status = (e) => (e.status === 'cancelled' ? `<span class="pill cancelled">${L('Cancelled', 'रद्द')}</span>` : e.my_rsvp ? `<span class="ribbon">${icon('check')} ${t('registered')}</span>` : '');
+
+    const feat = !past && items[0];
+    const rest = feat ? items.slice(1) : items;
+    const featured = feat ? `
+      <a class="ev-feat" href="#/events/${feat.id}">
+        <div class="ev-feat-date">
+          <span>${d(feat.start_at, { month: 'long' })}</span>
+          <b>${new Date(feat.start_at).getDate()}</b>
+          <span>${d(feat.start_at, { weekday: 'long' })}</span>
+        </div>
+        <div class="ev-feat-body">
+          <span class="ev-k">${L('Next in the chamber', 'चैंबर में अगला')} · ${esc(feat.category)}</span>
+          <h2>${esc(feat.title)}</h2>
+          ${feat.description ? `<p class="ev-desc">${esc(String(feat.description).slice(0, 180))}${String(feat.description).length > 180 ? '…' : ''}</p>` : ''}
+          <ul class="ev-meta">
+            <li>${icon('clock')} ${App.fmtTime(feat.start_at)}${feat.end_at ? ` – ${App.fmtTime(feat.end_at)}` : ''}</li>
+            ${feat.venue ? `<li>${icon('pin')} ${esc(feat.venue)}</li>` : ''}
+            ${feat.fee ? `<li>${icon('rupee')} ${esc(feat.fee)}</li>` : ''}
+          </ul>
+          <div class="ev-feat-foot">
+            <span class="ev-going"><b>${feat.rsvp_count || 0}</b> ${L('going', 'आ रहे हैं')}${seats(feat) != null ? ` · <b>${seats(feat)}</b> ${L('seats left', 'सीटें बाकी')}` : ''}</span>
+            ${status(feat) || `<span class="btn">${L('Reserve a seat', 'सीट बुक करें')} ${icon('arrow')}</span>`}
+          </div>
+        </div>
+        <div class="ev-feat-art${feat.cover ? '' : ' gen'}" style="--g:${App.grad(feat.category)}">${feat.cover ? `<img src="${esc(feat.cover)}" alt="" loading="lazy">` : ''}<span class="ev-art-k">${esc(feat.category)}</span></div>
+      </a>` : '';
+
+    // the rest, grouped by month like a printed programme
+    const groups = [];
+    rest.forEach((e) => { const k = d(e.start_at, { month: 'long', year: 'numeric' }); const g = groups.find((x) => x.k === k); if (g) g.items.push(e); else groups.push({ k, items: [e] }); });
+    const row = (e) => `
+      <a class="ev-row${e.status === 'cancelled' ? ' off' : ''}" href="#/events/${e.id}">
+        <span class="ev-d"><b>${new Date(e.start_at).getDate()}</b><small>${d(e.start_at, { weekday: 'short' })}</small></span>
+        <span class="ev-cat">${esc(e.category)}</span>
+        <span class="ev-t"><strong>${esc(e.title)}</strong><small>${App.fmtTime(e.start_at)}${e.venue ? ` · ${esc(e.venue)}` : ''}</small></span>
+        <span class="ev-s">${status(e) || (past ? `${e.rsvp_count || 0} ${L('attended', 'शामिल')}` : `${e.rsvp_count || 0} ${L('going', 'आ रहे')}`)}</span>
+        <span class="ev-go">${icon('arrow')}</span>
+      </a>`;
+    const list = groups.map((g) => `<section class="ev-month"><h3>${esc(g.k)}</h3>${g.items.map(row).join('')}</section>`).join('');
+
+    const tabs = `<nav class="ed-tabs" aria-label="${L('Show', 'दिखाएँ')}">
+      <a href="#/events" class="${!past ? 'on' : ''}">${t('Upcoming')}</a>
+      <a href="#/events?when=past" class="${past ? 'on' : ''}">${t('Past events')}</a></nav>`;
+
     return `
-    <div class="page-head"><div class="wrap">
-      <span class="eyebrow">${t('Events')}</span><h1>${hi ? 'कार्यक्रम और बैठकें' : 'Events & meets'}</h1>
-      <p>${hi ? 'मासिक बैठक, कार्यशालाएँ, सेमिनार और प्रदर्शनी। एक क्लिक में रजिस्टर करें।' : "Members' meets, workshops, seminars and expos. Register in one click — we'll keep a seat for you."}</p>
-      <div class="tabs" style="margin-top:1.5rem">
-        <button class="${!past ? 'on' : ''}" onclick="location.hash='#/events'">${t('Upcoming')}</button>
-        <button class="${past ? 'on' : ''}" onclick="location.hash='#/events?when=past'">${t('Past events')}</button>
-      </div>
-    </div></div>
-    <div class="wrap section tight">
-      ${items.length ? `<div class="grid g3">${items.map(eventCard).join('')}</div>` : App.empty(past ? (hi ? 'कोई पिछला कार्यक्रम नहीं' : 'No past events') : (hi ? 'अभी कोई आगामी कार्यक्रम नहीं' : 'No upcoming events right now'), hi ? 'नए कार्यक्रम जल्द ही घोषित होंगे।' : 'New events are announced on this page and on the notice board.')}
+    ${edHead(L('Events', 'कार्यक्रम'), L('Where the chamber<br>meets in person.', 'जहाँ चैंबर<br>आमने-सामने मिलता है।'),
+      L("Monthly members' meets, workshops and expos. Reserve a seat in one click.", 'मासिक बैठकें, कार्यशालाएँ और प्रदर्शनियाँ। एक क्लिक में सीट बुक करें।'), tabs)}
+    <div class="wrap ed-body">
+      ${items.length ? `${featured}${rest.length ? `<div class="ev-list">${feat ? `<h2 class="ed-sub">${L('Also coming up', 'आगे और भी')}</h2>` : ''}${list}</div>` : ''}`
+        : App.empty(past ? L('No past events', 'कोई पिछला कार्यक्रम नहीं') : L('No upcoming events right now', 'अभी कोई आगामी कार्यक्रम नहीं'), L('New events are announced on this page and on the notice board.', 'नए कार्यक्रम इसी पेज और सूचना बोर्ड पर घोषित होते हैं।'))}
     </div>`;
   });
 
@@ -560,34 +615,52 @@
     const { items, counts } = await App.get('/api/listings?' + qs);
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
     const hi = App.lang === 'hi';
+    const L = (en, h) => (hi ? h : en);
     const link = (type) => { const n = {}; if (type) n.type = type; if (query.q) n.q = query.q; const s = new URLSearchParams(n).toString(); return `#/board${s ? '?' + s : ''}`; };
     App.then((app) => {
       app.querySelector('#board-search').addEventListener('submit', (e) => {
         e.preventDefault(); const n = {}; if (query.type) n.type = query.type; const q = e.target.q.value.trim(); if (q) n.q = q;
         const s = new URLSearchParams(n).toString(); location.hash = `#/board${s ? '?' + s : ''}`;
       });
-      app.querySelectorAll('[data-href]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.href; }));
     });
     const newHref = `#/board/new${query.type ? `?type=${query.type}` : ''}`;
+    const cur = App.TYPES[query.type];
+
+    const ad = (l) => {
+      const m = App.TYPES[l.type] || App.TYPES.service;
+      const who = l.business_name || l.poster_name;
+      const desc = String(l.description || '').replace(/\s+/g, ' ').trim();
+      return `
+      <a class="cl-ad t-${esc(l.type)}" href="#/board/${l.id}">
+        <span class="cl-type">${icon(m.icon)}<span>${esc(t(m.label))}</span></span>
+        <span class="cl-main">
+          <strong>${esc(l.title)}</strong>
+          ${desc ? `<span class="cl-desc">${esc(desc.slice(0, 140))}${desc.length > 140 ? '…' : ''}</span>` : ''}
+          <span class="cl-by">${App.logo(who, l.business_logo, 22, !l.business_name)}<span>${esc(who)}${l.location ? ` · ${esc(l.location)}` : ''} · ${App.ago(l.created_at)}</span></span>
+        </span>
+        <span class="cl-price">${l.price ? `<b>${esc(l.price)}</b><small>${esc(t(m.price || ''))}</small>` : ''}</span>
+        <span class="cl-go">${icon('arrow')}</span>
+      </a>`;
+    };
+
     return `
-    <div class="page-head"><div class="wrap">
-      <div class="row between" style="align-items:flex-end">
-        <div><span class="eyebrow">${t('Opportunities')}</span><h1>${hi ? 'अवसर बोर्ड' : 'Opportunities board'}</h1>
-        <p>${hi ? 'नौकरी, काम की तलाश, किराये की जगह, खरीद की ज़रूरत और सेवाएँ — सदस्यों के बीच सीधा संपर्क।' : 'Jobs, people looking for work, space for rent, buying requirements and services — connect directly with members.'}</p></div>
-        <a class="btn lg" href="${newHref}">${icon('plus')} ${t('Post an opportunity')}</a>
+    ${edHead(L('Opportunities', 'अवसर'), L('Wanted, offered,<br>for rent.', 'चाहिए, उपलब्ध,<br>किराये पर।'),
+      L('Jobs, people looking for work, space, buying needs and services — posted by members, answered directly.', 'नौकरियाँ, काम की तलाश, जगह, खरीद की ज़रूरतें और सेवाएँ — सदस्य पोस्ट करते हैं, सीधे जवाब मिलता है।'),
+      `<a class="btn lg" href="${newHref}">${icon('plus')} ${t('Post an opportunity')}</a>`)}
+    <div class="wrap ed-body">
+      <div class="cl-bar">
+        <nav class="ed-tabs cl-tabs" aria-label="${L('Sections', 'श्रेणियाँ')}">
+          <a href="${link('')}" class="${!query.type ? 'on' : ''}">${t('All')}<sup>${total}</sup></a>
+          ${Object.entries(App.TYPES).map(([k, m]) => `<a href="${link(k)}" class="${query.type === k ? 'on' : ''}">${t(m.label)}<sup>${counts[k] || 0}</sup></a>`).join('')}
+        </nav>
+        <form class="cl-search" id="board-search" role="search">
+          ${icon('search')}
+          <input type="search" name="q" value="${esc(query.q || '')}" placeholder="${L('Search: accountant, godown, HDPE…', 'खोजें: अकाउंटेंट, गोदाम, HDPE…')}" aria-label="${esc(t('Search'))}">
+        </form>
       </div>
-      <form class="searchbar" id="board-search" role="search" style="margin-top:1.5rem;max-width:720px">
-        <span class="ic">${icon('search').replace('<svg', '<svg width="22" height="22"')}</span>
-        <input type="search" name="q" value="${esc(query.q || '')}" placeholder="${hi ? 'जैसे: अकाउंटेंट, गोदाम, HDPE' : 'e.g. accountant, warehouse, HDPE'}" aria-label="${esc(t('Search'))}">
-        <button class="btn" type="submit">${t('Search')}</button>
-      </form>
-      <div class="tabs" style="margin-top:1.25rem">
-        <button data-href="${link('')}" class="${!query.type ? 'on' : ''}">${t('All')} <span class="n">${total}</span></button>
-        ${Object.entries(App.TYPES).map(([k, m]) => `<button data-href="${link(k)}" class="${query.type === k ? 'on' : ''}">${icon(m.icon).replace('<svg', '<svg width="17" height="17"')} ${t(m.label)} <span class="n">${counts[k] || 0}</span></button>`).join('')}
-      </div>
-    </div></div>
-    <div class="wrap section tight">
-      ${items.length ? `<div class="stack">${items.map(listingCard).join('')}</div>` : App.empty(hi ? 'कोई पोस्ट नहीं मिली' : 'Nothing here yet', hi ? 'आप पहली पोस्ट डाल सकते हैं।' : 'Be the first to post in this section.', `<a class="btn" href="${newHref}">${icon('plus')} ${t('Post an opportunity')}</a>`)}
+      ${query.q ? `<p class="cl-note">${items.length} ${L('results for', 'परिणाम:')} “${esc(query.q)}” · <a href="${link(query.type || '').replace(/[?&]q=[^&]*/, '')}">${L('clear', 'हटाएँ')}</a></p>` : ''}
+      ${items.length ? `<div class="cl-list">${items.map(ad).join('')}</div>`
+        : App.empty(L('Nothing here yet', 'अभी कुछ नहीं'), cur ? L(`No “${cur.label}” posts right now.`, 'इस श्रेणी में अभी कोई पोस्ट नहीं।') : L('Be the first to post.', 'पहली पोस्ट आप डालें।'), `<a class="btn" href="${newHref}">${icon('plus')} ${t('Post an opportunity')}</a>`)}
     </div>`;
   });
 
@@ -706,14 +779,25 @@
   App.route('notices', async () => {
     const { items } = await App.get('/api/notices');
     const hi = App.lang === 'hi';
+    const L = (en, h) => (hi ? h : en);
+    const n = items.length;
     return `
-    <div class="page-head"><div class="wrap"><span class="eyebrow">${t('Notice board')}</span><h1>${t('Notices')}</h1>
-      <p>${hi ? 'चैंबर कार्यालय की ओर से सूचनाएँ और परिपत्र।' : 'Circulars and announcements from the chamber office.'}</p></div></div>
-    <div class="wrap section tight" style="max-width:860px"><div class="stack">
-      ${items.map((n) => `<article class="card notice ${n.pinned ? 'pinned' : ''}">
-        <div class="row between"><span class="muted small">${App.fmtDate(n.created_at)}</span>${n.pinned ? `<span class="pill pending">${t('Pinned')}</span>` : ''}</div>
-        <h3 style="margin-top:.4rem">${esc(n.title)}</h3><div class="prose">${esc(n.body)}</div></article>`).join('') || App.empty(hi ? 'कोई सूचना नहीं' : 'No notices')}
-    </div></div>`;
+    ${edHead(L('Notice board', 'सूचना बोर्ड'), L('From the<br>chamber office.', 'चैंबर कार्यालय<br>की ओर से।'),
+      L('Circulars, deadlines and announcements. Pinned notices stay on top until the office removes them.', 'परिपत्र, अंतिम तिथियाँ और घोषणाएँ। पिन की गई सूचनाएँ ऊपर रहती हैं।'))}
+    <div class="wrap ed-body nt-wrap">
+      ${items.map((x, i) => `
+      <article class="nt${x.pinned ? ' pinned' : ''}">
+        <div class="nt-side">
+          <span class="nt-no">${L('No.', 'क्र.')} ${String(n - i).padStart(2, '0')}</span>
+          <time datetime="${esc(x.created_at)}">${App.fmtDate(x.created_at)}</time>
+          ${x.pinned ? `<span class="nt-pin">${L('Pinned', 'पिन')}</span>` : ''}
+        </div>
+        <div class="nt-main">
+          <h2>${esc(x.title)}</h2>
+          <div class="nt-body">${esc(x.body)}</div>
+        </div>
+      </article>`).join('') || App.empty(L('No notices', 'कोई सूचना नहीं'))}
+    </div>`;
   });
 
   // ---------- ABOUT / CONTACT ----------
