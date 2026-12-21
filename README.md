@@ -21,9 +21,42 @@ Zero dependencies. Plain Node.js with its built-in SQLite and a vanilla JS front
 
 ---
 
-## Quick start
+> ## ⚠️ The backend and database are turned off in this repository
+>
+> This GitHub version runs as a **static demo**. `server.js`, `db.js` and the SQLite database are **not used**. The site reads a read-only snapshot, `public/demo-data.json`, so it can be hosted on **Vercel, Netlify or GitHub Pages** with no server.
+>
+> What works in the demo:
+> - Home.
+> - The members wall with flip cards and QR codes.
+> - Business profiles, including Save contact (.vcf).
+> - Events.
+> - The opportunities board.
+> - Notices and About.
+> - Search and filters.
+> - Hindi / English and text size.
+>
+> What is turned off: login, joining, posting, event registration, the contact form, messages, the member dashboard and the admin panel. These show the message *"This is the demo version of the website. Login, saving and forms are turned off."* A strip at the top of every page says the same.
+>
+> **To turn the full website back on**, set `backend: true` in [`public/js/config.js`](public/js/config.js) and run it with `npm start` on a host with a persistent disk (Render, Railway, Fly.io or a VPS). Vercel cannot run the full version, because it has no permanent server or disk for the SQLite database and uploaded photos.
 
-Requires **Node.js 22.13 or newer**. It uses the built-in `node:sqlite`.
+## Deploy the static demo (Vercel)
+
+1. Import this repository in Vercel.
+2. Leave the defaults alone. `vercel.json` already sets the output folder to `public/` with no build step and no install step.
+3. Deploy.
+
+To refresh the demo content:
+1. Run the full server locally (`backend: true`, `npm start`).
+2. Run `node tools/export-demo-data.js`.
+3. Commit the new `public/demo-data.json`.
+
+Dates in the demo move forward automatically, so events always look upcoming.
+
+---
+
+## Quick start (full website with backend)
+
+Requires **Node.js 22.13 or newer**. It uses the built-in `node:sqlite`. First set `backend: true` in `public/js/config.js`.
 
 ```bash
 git clone https://github.com/Obister-ji/Chamberudhyog.git
@@ -103,11 +136,17 @@ The login page has a one-click button for each of these accounts.
 ## Project structure
 
 ```
-server.js            HTTP server + JSON API (auth, uploads, vCard, all endpoints)
-db.js                SQLite schema, password hashing, settings, demo seed
+server.js            HTTP server + JSON API (auth, uploads, vCard, all endpoints)   [off in static demo]
+db.js                SQLite schema, password hashing, settings, demo seed          [off in static demo]
+vercel.json          static hosting config (serves public/, no build)
+tools/
+  export-demo-data.js  rebuilds public/demo-data.json from a running full server
 public/
   index.html         single-page app shell
+  demo-data.json     read-only snapshot used by the static demo
   styles.css         all styles
+  js/config.js       backend: false (static demo) / true (full website)
+  js/static.js       static mode: answers page data from demo-data.json, blocks saving
   js/core.js         router, API client, header/footer, i18n wiring, toasts
   js/pages.js        public pages (home, members, profile, events, board, …)
   js/account.js      member dashboard
