@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Udyog Chamber</title>
+  <meta name="description" content="Members directory, events, jobs, space for rent and business requirements of the chamber's member industries.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d3557'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23fff' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Serif+Devanagari:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="sr" href="#app">Skip to content</a>
+  <div class="utility">
+    <div class="wrap">
+      <div class="contact-line" id="utility-contact"></div>
+      <div class="tools">
+        <span class="label" data-t="Text size">Text size</span>
+        <div class="seg" id="size-seg">
+          <button data-scale="1" title="Normal text">A</button>
+          <button data-scale="1.12" title="Larger text">A+</button>
+          <button data-scale="1.25" title="Largest text">A++</button>
+        </div>
+        <div class="seg" id="lang-seg">
+          <button data-lang="en">English</button>
+          <button data-lang="hi">हिंदी</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="#/">
+        <div class="mark" id="brand-mark">U</div>
+        <div><div class="name" id="brand-name">Udyog Chamber</div><div class="sub" id="brand-sub">Chamber of Industries</div></div>
+      </a>
+      <nav class="main" id="nav"></nav>
+      <div class="account" id="account"></div>
+      <button class="btn ghost sm menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer class="site" id="footer"></footer>
+  <div id="toasts" aria-live="polite"></div>
+  <a class="help-fab hidden" id="help-fab" target="_blank" rel="noopener"></a>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/qr.js"></script>
+  <script src="/js/core.js"></script>
+  <script src="/js/pages.js"></script>
+  <script src="/js/account.js"></script>
+  <script src="/js/admin.js"></script>
+  <script>App.start();</script>
+</body>
+</html>

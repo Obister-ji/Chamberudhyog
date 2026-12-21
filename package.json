@@ -1,0 +1,12 @@
+{
+  "name": "chamber",
+  "version": "1.0.0",
+  "description": "Udyog Chamber — members directory, events, opportunities board and admin panel",
+  "main": "server.js",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "reset": "rm -rf data uploads && node --no-warnings -e \"require('./db')\""
+  }
+}
