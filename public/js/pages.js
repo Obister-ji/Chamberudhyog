@@ -803,54 +803,129 @@
   // ---------- ABOUT / CONTACT ----------
   App.route('about', async () => {
     const s = App.settings;
-    const stats = await App.get('/api/stats');
+    const stats = await App.get('/api/stats').catch(() => ({}));
     const hi = App.lang === 'hi';
+    const L = (en, h) => (hi ? h : en);
+    const city = esc(s.city);
     App.then((app) => {
-      const f = app.querySelector('#contact');
+      const f = app.querySelector('#ab-form');
       App.onSubmit(f, async (d) => {
         await App.post('/api/contact', d);
-        f.innerHTML = `<div class="form-ok">${hi ? 'धन्यवाद! हमारा कार्यालय जल्द ही आपसे संपर्क करेगा।' : 'Thank you! The chamber office will get back to you shortly.'}</div>`;
+        f.innerHTML = `<div class="bl-done">${icon('check')}<h3>${L('Thank you. We will call you.', 'धन्यवाद। हम आपको फ़ोन करेंगे।')}</h3><p>${L('The chamber office usually replies within one working day.', 'चैंबर कार्यालय आमतौर पर एक कार्यदिवस में जवाब देता है।')}</p></div>`;
       });
     });
+
+    const does = [
+      [L('Represent', 'प्रतिनिधित्व'), L("We take members' issues to the administration — power, roads, permits, taxes — with one voice instead of many.", 'सदस्यों की बात — बिजली, सड़क, अनुमति, टैक्स — प्रशासन तक एक आवाज़ में पहुँचाते हैं।'), null],
+      [L('Connect', 'जोड़ना'), L('Every member has a profile and a digital card, so buyers, suppliers and job seekers reach the right firm directly.', 'हर सदस्य की प्रोफ़ाइल और डिजिटल कार्ड है, ताकि खरीदार, सप्लायर और कामगार सीधे सही फ़र्म तक पहुँचें।'), ['#/members', L('Members', 'सदस्य')]],
+      [L('Gather', 'मिलना'), L("Monthly members' meets, workshops on GST and finance, and expos where the city shows what it makes.", 'मासिक बैठकें, GST और वित्त पर कार्यशालाएँ, और प्रदर्शनियाँ जहाँ शहर अपना काम दिखाता है।'), ['#/events', L('Events', 'कार्यक्रम')]],
+      [L('Open doors', 'अवसर खोलना'), L('Jobs, space for rent, buying needs and services — posted by members and answered the same day.', 'नौकरी, किराये की जगह, खरीद की ज़रूरतें और सेवाएँ — सदस्य पोस्ट करते हैं, उसी दिन जवाब।'), ['#/board', L('Opportunities', 'अवसर')]],
+    ];
+    const steps = [
+      [L('Apply online', 'ऑनलाइन आवेदन'), L('Fill a short form with your firm’s name, phone and city. It takes about five minutes.', 'फ़र्म का नाम, फ़ोन और शहर भरें। लगभग पाँच मिनट लगते हैं।')],
+      [L('The office checks', 'कार्यालय जाँचता है'), L('Someone from the chamber verifies the details, usually within one working day.', 'चैंबर से कोई जानकारी की पुष्टि करता है, आमतौर पर एक कार्यदिवस में।')],
+      [L('You go live', 'आप जुड़ गए'), L('Your profile and digital business card appear in the members directory, ready to share.', 'आपकी प्रोफ़ाइल और डिजिटल कार्ड सदस्य सूची में दिखने लगते हैं, शेयर के लिए तैयार।')],
+    ];
+    const cats = (s.categories || []).filter((c) => c !== 'Other');
+    const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address || '')}`;
+    const num = (v, label) => `<div><b>${v == null ? '—' : v}</b><span>${label}</span></div>`;
+
     return `
-    <div class="page-head"><div class="wrap"><span class="eyebrow">${t('About')}</span><h1>${esc(s.chamber_name)}</h1><p>${esc(s.tagline)}</p></div></div>
-    <div class="wrap section tight"><div class="two-col">
-      <div class="stack">
-        <div class="card pad"><h3>${hi ? 'हमारा परिचय' : 'Who we are'}</h3><div class="prose">${esc(s.about)}</div></div>
-        <div class="grid g4">
-          <div class="card stat"><b>${stats.members}</b><span>${t('member businesses')}</span></div>
-          <div class="card stat"><b>${stats.categories}</b><span>${t('industries')}</span></div>
-          <div class="card stat"><b>${stats.events}</b><span>${t('events held')}</span></div>
-          <div class="card stat"><b>${stats.openings}</b><span>${t('open opportunities')}</span></div>
+    <section class="ab-hero">
+      <div class="wrap ab-hero-in">
+        <span class="mh-eye">${L('About the chamber', 'चैंबर के बारे में')}</span>
+        <h1>${L('Built by the industry,<br>for the industry.', 'उद्योग ने बनाया,<br>उद्योग के लिए।')}</h1>
+        <p class="lead">${esc(s.tagline)}</p>
+      </div>
+      <img class="ab-art" src="/img/skyline.svg" alt="" aria-hidden="true">
+    </section>
+
+    <section class="story ab-who">
+      <div class="wrap ab-who-grid">
+        <div>
+          <span class="st-eye"><i>01</i>${L('Who we are', 'हम कौन हैं')}</span>
+          <p class="ab-quote">${L(`An association of the people who make, move and sell things in ${city}.`, `${city} में बनाने, ढोने और बेचने वालों का संगठन।`)}</p>
         </div>
-        <div class="card pad"><h3>${hi ? 'सदस्यता के लाभ' : 'Why become a member'}</h3>
-          <div class="grid g2" style="margin-top:1rem">
-            ${[['building', hi ? 'ऑनलाइन व्यापार प्रोफ़ाइल' : 'Your business online', hi ? 'खरीदार और नौकरी चाहने वाले आपको सीधे खोज सकें।' : 'Buyers and job seekers can find and call you directly.'],
-               ['briefcase', hi ? 'कर्मचारी और नौकरी' : 'Staff & jobs', hi ? 'नौकरी डालें, अनुभवी लोगों से संपर्क करें।' : 'Post openings and reach experienced people in the region.'],
-               ['key', hi ? 'जगह और ज़रूरतें' : 'Space & requirements', hi ? 'गोदाम, ऑफिस किराये पर दें; खरीद की ज़रूरत बताएं।' : 'Rent out space and post what you want to buy.'],
-               ['users', hi ? 'बैठकें और नेटवर्किंग' : 'Meets & networking', hi ? 'मासिक बैठक, कार्यशालाएँ और प्रदर्शनी।' : "Monthly members' meets, workshops and expos."]].map(([ic, h, p]) => `
-              <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="logo" style="--s:44px;background:var(--brand-soft);color:var(--brand)">${icon(ic).replace('<svg', '<svg width="22" height="22"')}</div><div><b>${h}</b><p class="muted small" style="margin:.2rem 0 0">${p}</p></div></div>`).join('')}
-          </div>
-          ${App.user ? '' : `<a class="btn" style="margin-top:1.5rem" href="#/join">${t('Become a member')} ${icon('arrow')}</a>`}
+        <div class="ab-prose">
+          <p>${esc(s.about)}</p>
+          <p>${L('Membership is open to every manufacturer, trader and professional of the region — a one-person workshop is as welcome as a large mill.', 'सदस्यता क्षेत्र के हर निर्माता, व्यापारी और पेशेवर के लिए खुली है — छोटी वर्कशॉप का भी उतना ही स्वागत है जितना बड़ी मिल का।')}</p>
         </div>
       </div>
-      <aside class="stack">
-        <div class="card pad"><h3>${t('Office')}</h3><div class="info-list">
-          <div>${icon('pin')}<div><small>${t('Address')}</small><span>${esc(s.address)}</span></div></div>
-          <div>${icon('phone')}<div><small>${t('Phone')}</small><a href="${App.tel(s.phone)}">${esc(s.phone)}</a></div></div>
-          ${s.whatsapp ? `<div>${icon('wa')}<div><small>${t('WhatsApp')}</small><a href="${App.wa(s.whatsapp)}" target="_blank" rel="noopener">${esc(s.whatsapp)}</a></div></div>` : ''}
-          <div>${icon('mail')}<div><small>${t('Email')}</small><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></div></div>
-        </div></div>
-        <form class="card pad stack" id="contact"><h3 style="margin:0">${t('Send us a message')}</h3>
-          <div class="field"><label for="c-name">${t('Your name')}</label><input id="c-name" name="name" required value="${esc(App.user?.name || '')}"></div>
-          <div class="field"><label for="c-phone">${t('Mobile number')}</label><input id="c-phone" name="phone" type="tel" value="${esc(App.user?.phone || '')}"></div>
-          <div class="field"><label for="c-email">${t('Email')}</label><input id="c-email" name="email" type="email" value="${esc(App.user?.email || '')}"></div>
-          <div class="field"><label for="c-msg">${hi ? 'संदेश' : 'Message'}</label><textarea id="c-msg" name="message" required></textarea></div>
+      <div class="wrap ab-nums" aria-label="${L('The chamber in numbers', 'आँकड़ों में चैंबर')}">
+        ${num(stats.members, L('member businesses', 'सदस्य व्यापार'))}
+        ${num(stats.categories, L('industries', 'उद्योग क्षेत्र'))}
+        ${num(stats.openings, L('open opportunities', 'खुले अवसर'))}
+        ${num(stats.events, L('chamber events', 'चैंबर कार्यक्रम'))}
+      </div>
+    </section>
+
+    <section class="story ab-does">
+      <div class="wrap">
+        <header class="st-head">
+          <span class="st-eye"><i>02</i>${L('What we do', 'हम क्या करते हैं')}</span>
+          <h2>${L('Four jobs, done for every member.', 'हर सदस्य के लिए चार काम।')}</h2>
+        </header>
+        <ol class="ab-does-grid">
+          ${does.map(([h, p, link], i) => `
+          <li>
+            <span class="sp-no">${['I', 'II', 'III', 'IV'][i]}</span>
+            <h3>${h}</h3>
+            <p>${p}</p>
+            ${link ? `<a class="sp-go" href="${link[0]}">${link[1]} ${icon('arrow')}</a>` : ''}
+          </li>`).join('')}
+        </ol>
+      </div>
+    </section>
+
+    ${cats.length ? `
+    <section class="story ab-inds">
+      <div class="wrap">
+        <header class="st-head">
+          <span class="st-eye"><i>03</i>${L('Industries in the chamber', 'चैंबर के उद्योग')}</span>
+          <h2>${L('From rice mills to refractories.', 'राइस मिल से रिफ़्रैक्टरी तक।')}</h2>
+        </header>
+        <p class="ab-index">${cats.map((c) => `<a href="#/members?category=${encodeURIComponent(c)}">${esc(c)}</a>`).join(' <i>·</i> ')}</p>
+      </div>
+    </section>` : ''}
+
+    <section class="story ab-join">
+      <div class="wrap">
+        <header class="st-head">
+          <span class="st-eye"><i>${cats.length ? '04' : '03'}</i>${L('Becoming a member', 'सदस्य कैसे बनें')}</span>
+          <h2>${L('Three steps, one working day.', 'तीन कदम, एक कार्यदिवस।')}</h2>
+        </header>
+        <ol class="ab-steps">
+          ${steps.map(([h, p], i) => `<li><span class="ab-step-n">${String(i + 1).padStart(2, '0')}</span><h3>${h}</h3><p>${p}</p></li>`).join('')}
+        </ol>
+        ${App.user ? '' : `<div class="ab-join-cta"><a class="btn lg" href="#/join">${t('Join the chamber')} ${icon('arrow')}</a><span>${L('Free to apply. Questions? Call', 'आवेदन निःशुल्क। सवाल? फ़ोन करें')} <a href="${App.tel(s.phone)}">${esc(s.phone)}</a></span></div>`}
+      </div>
+    </section>
+
+    <section class="story st-belong ab-office">
+      <div class="wrap bl-grid">
+        <div class="bl-l">
+          <span class="st-eye"><i>${cats.length ? '05' : '04'}</i>${L('Visit the office', 'कार्यालय आइए')}</span>
+          <h2>${L('Come by,<br>or call us.', 'आइए,<br>या फ़ोन कीजिए।')}</h2>
+          ${s.address ? `<p class="ab-addr">${esc(s.address)}</p><p class="ab-mapline"><a class="ab-map" href="${maps}" target="_blank" rel="noopener">${icon('pin')} ${L('Open in Google Maps', 'Google Maps में खोलें')}</a></p>` : ''}
+          <ul class="bl-office">
+            ${s.phone ? `<li>${icon('phone')}<a href="${App.tel(s.phone)}">${esc(s.phone)}</a></li>` : ''}
+            ${s.whatsapp ? `<li>${icon('wa')}<a href="${App.wa(s.whatsapp)}" target="_blank" rel="noopener">${esc(s.whatsapp)} <small>(WhatsApp)</small></a></li>` : ''}
+            ${s.email ? `<li>${icon('mail')}<a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>` : ''}
+          </ul>
+        </div>
+        <form class="bl-form" id="ab-form">
+          <h3 class="ab-form-h">${t('Send us a message')}</h3>
+          <div class="bl-row">
+            <div class="field"><label for="c-name">${t('Your name')}</label><input id="c-name" name="name" type="text" required autocomplete="name" value="${esc(App.user?.name || '')}"></div>
+            <div class="field"><label for="c-phone">${t('Mobile number')}</label><input id="c-phone" name="phone" type="tel" autocomplete="tel" value="${esc(App.user?.phone || '')}"></div>
+          </div>
+          <div class="field"><label for="c-email">${L('Email (optional)', 'ईमेल (वैकल्पिक)')}</label><input id="c-email" name="email" type="email" autocomplete="email" value="${esc(App.user?.email || '')}"></div>
+          <div class="field"><label for="c-msg">${L('Message', 'संदेश')}</label><textarea id="c-msg" name="message" rows="4" required></textarea></div>
           <div class="form-error hidden"></div>
-          <button class="btn block" type="submit">${t('Send message')}</button>
+          <button class="btn lg" type="submit">${t('Send message')} ${icon('arrow')}</button>
         </form>
-      </aside>
-    </div></div>`;
+      </div>
+    </section>`;
   });
 
   // ---------- AUTH ----------
