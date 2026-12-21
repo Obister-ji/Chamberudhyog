@@ -604,6 +604,11 @@ route('PUT', '/api/admin/listings/:id', async ({ params, body }) => {
   return { ok: true };
 }, 'admin');
 
+route('DELETE', '/api/admin/listings/:id', async ({ params }) => {
+  await deleteListings({ id: int(params.id) });
+  return { ok: true };
+}, 'admin');
+
 function eventFields(body) {
   const status = ['published', 'draft', 'cancelled'].includes(body.status) ? body.status : 'published';
   const start = isoDate(body.start_at, 'Start time');
