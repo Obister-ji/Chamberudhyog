@@ -51,14 +51,14 @@
     return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
   };
   App.initials = (name) => String(name || '?').replace(/[^\p{L}\s&]/gu, ' ').split(/\s+/).filter((w) => w && w !== '&').slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
-  const PALETTE = ['#1d3557', '#2f5d50', '#7a4b2a', '#5a3d7a', '#8b3a3a', '#24597a', '#5f6b2d', '#6b4e16', '#3d4f7a', '#2f6b6b'];
+  const PALETTE = ['#6b3519', '#2f5d50', '#7a4b2a', '#5a3d7a', '#8b3a3a', '#24597a', '#5f6b2d', '#6b4e16', '#3d4f7a', '#2f6b6b'];
   App.color = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; };
   App.logo = (name, img, size = 56, round = false) => img
     ? `<div class="logo${round ? ' round' : ''}" style="--s:${size}px"><img src="${esc(img)}" alt="" loading="lazy"></div>`
     : `<div class="logo${round ? ' round' : ''}" style="--s:${size}px;background:${App.color(name)}" aria-hidden="true">${esc(App.initials(name))}</div>`;
   const GRADS = {
-    'Members Meet': 'linear-gradient(135deg,#1d3557,#3a5f8c)', Workshop: 'linear-gradient(135deg,#2f5d50,#4f8a76)',
-    Expo: 'linear-gradient(135deg,#7a4b2a,#b07d2b)', Seminar: 'linear-gradient(135deg,#24597a,#4a8db3)',
+    'Members Meet': 'linear-gradient(135deg,#6b3519,#a0582b)', Workshop: 'linear-gradient(135deg,#2f5d50,#4f8a76)',
+    Expo: 'linear-gradient(135deg,#7a4b2a,#b83227)', Seminar: 'linear-gradient(135deg,#24597a,#4a8db3)',
     Celebration: 'linear-gradient(135deg,#8b3a3a,#c0703b)', Meeting: 'linear-gradient(135deg,#3d4f7a,#6274a3)',
   };
   App.grad = (cat) => GRADS[cat] || GRADS.Meeting;
@@ -274,10 +274,10 @@
     const s = App.settings;
     const name = s.chamber_name;
     document.title = name;
-    document.getElementById('brand-name').textContent = name;
-    document.getElementById('brand-mark').innerHTML = esc(App.initials(name).slice(0, 1));
-    document.getElementById('brand-sub').textContent = `${s.city} · Est. Chamber of Industries`;
-    document.getElementById('brand-sub').textContent = s.city ? `${s.city} · ${App.lang === 'hi' ? 'उद्योग संगठन' : 'Chamber of Industries'}` : '';
+    // the full name is long, so the header shows the short form with the full name under it
+    const csmi = /small\s*&\s*micro/i.test(name);
+    document.getElementById('brand-name').textContent = csmi ? 'CSMI Bundelkhand' : name;
+    document.getElementById('brand-sub').textContent = csmi ? 'Chamber of Small & Micro Industries' : s.city;
     document.getElementById('utility-contact').innerHTML = `${icon('phone').replace('<svg', '<svg style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"')}<a href="${App.tel(s.phone)}">${esc(s.phone)}</a> &nbsp;·&nbsp; <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`;
     const fab = document.getElementById('help-fab');
     if (s.whatsapp) { fab.href = App.wa(s.whatsapp, 'Namaste, I need help with the chamber website.'); fab.innerHTML = `${icon('wa')}<span>${t('Need help? Chat with the office')}</span>`; fab.classList.remove('hidden'); }
@@ -286,7 +286,7 @@
       <img class="fscene" src="/img/footer-scene.svg" alt="" aria-hidden="true">
       <div class="fgrid wrap">
         <div class="fbrand">
-          <a class="fname" href="#/"><span class="fmark">${esc(App.initials(name).slice(0, 1))}</span>${esc(name)}</a>
+          <a class="fname" href="#/"><img class="fmark" src="/img/logo.png" alt="">${esc(name)}</a>
           <p>${esc(s.tagline)}</p>
           <div class="fsoc">
             ${s.phone ? `<a href="${App.tel(s.phone)}" aria-label="${esc(t('Call'))}">${icon('phone')}</a>` : ''}

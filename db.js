@@ -94,14 +94,14 @@ async function uniqueSlug(db, name, exceptId = 0) {
 }
 
 const DEFAULT_SETTINGS = {
-  chamber_name: 'Udyog Chamber',
+  chamber_name: 'Chamber of Small & Micro Industries, Bundelkhand',
   tagline: 'Where the industries of our city meet, hire and grow together.',
   city: 'Jhansi',
   phone: '+91 510 000 0000',
   whatsapp: '+91 90000 00000',
   email: 'office@udyogchamber.in',
   address: 'Chamber Bhawan, Civil Lines, Jhansi, Uttar Pradesh',
-  about: 'Udyog Chamber is an association of manufacturers, traders and professionals of the region. We bring members together through regular meets, workshops and expos, represent industry to the administration, and help members find people, space and partners.',
+  about: 'The Chamber of Small & Micro Industries, Bundelkhand (CSMI) is an association of small and micro manufacturers, traders and professionals of the region. We bring members together through regular meets, workshops and expos, represent industry to the administration, and help members find people, space and partners.',
   moderation: 'on',
   categories: JSON.stringify([
     'Agro & Food Processing', 'Steel & Metal', 'Textiles & Garments', 'Plastics & Pipes',

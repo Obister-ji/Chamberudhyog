@@ -688,7 +688,7 @@ route('PUT', '/api/admin/settings', async ({ body }) => {
   for (const k of ['chamber_name', 'tagline', 'city', 'phone', 'whatsapp', 'email', 'address', 'about']) {
     if (body[k] != null) await setSetting(D, k, str(body[k], k === 'about' ? 4000 : 300));
   }
-  if (!str((await getSettings(D)).chamber_name)) await setSetting(D, 'chamber_name', 'Udyog Chamber');
+  if (!str((await getSettings(D)).chamber_name)) await setSetting(D, 'chamber_name', 'Chamber of Small & Micro Industries, Bundelkhand');
   if (body.moderation != null) await setSetting(D, 'moderation', body.moderation === 'on' ? 'on' : 'off');
   if (Array.isArray(body.categories)) {
     const cats = [...new Set(body.categories.map((c) => str(c, 80)).filter(Boolean))].slice(0, 60);

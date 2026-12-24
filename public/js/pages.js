@@ -129,7 +129,7 @@
     return `
     <section class="masthead">
       <div class="masthead-grid wrap">
-        <span class="mh-eye">${L(`${city} Chamber of Industries`, `${city} उद्योग संगठन`)}</span>
+        <span class="mh-eye">${L('Chamber of Small & Micro Industries · Bundelkhand', 'लघु एवं सूक्ष्म उद्योग संघ · बुंदेलखंड')}</span>
         <h1>${hi ? `${city} के उद्योग,<br>एक ही कमरे में।` : `The industries of ${city},<br>in one room.`}</h1>
       </div>
       <div class="wrap masthead-mid">
@@ -215,7 +215,7 @@
     </section>`;
   });
   // ---------- DIGITAL BUSINESS CARD (shared: members wall, profile page, dashboard) ----------
-  const PASTELS = [['#f6cfe6', '#8a3a7a'], ['#f6d58f', '#8a5a10'], ['#d9d3f1', '#4a3f8a'], ['#cdeadf', '#1f6b53'], ['#cfe0f5', '#24508a'], ['#f8d6c4', '#9a4a25']];
+  const PASTELS = [['#f6cfe6', '#8a3a7a'], ['#f6d58f', '#8a5a10'], ['#d9d3f1', '#8a241c'], ['#cdeadf', '#1f6b53'], ['#cfe0f5', '#24508a'], ['#f8d6c4', '#9a4a25']];
   const pastel = (s) => { let h = 7; for (const c of String(s)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return PASTELS[h % PASTELS.length]; };
   const TILT = [-2.4, 1.6, -1.2, 2.2];
   const DROP = [6, 52, 24, 64];

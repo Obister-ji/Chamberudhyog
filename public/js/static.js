@@ -133,7 +133,7 @@
     const bar = document.createElement('div');
     bar.id = 'demo-bar';
     bar.setAttribute('role', 'note');
-    bar.style.cssText = 'background:#b07d2b;color:#fff;text-align:center;font-size:.8rem;padding:.35rem 1rem;line-height:1.4';
+    bar.style.cssText = 'background:#b83227;color:#fff;text-align:center;font-size:.8rem;padding:.35rem 1rem;line-height:1.4';
     bar.textContent = SHORT();
     document.body.prepend(bar);
   };
